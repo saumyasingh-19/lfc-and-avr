@@ -1,0 +1,83 @@
+clear all
+
+%%% TURBINE AND GOVERNER PARAMETER
+Kp=102
+Tp=20
+Tt=0.32
+Tg=0.06
+R=1.7
+%%% MACHINE PARAMETER
+Xd=1.973
+Xq=0.82
+Xdashd=0.1
+ra=0.003
+Tdashdo=7.76
+Rl=0.004
+Xl=0.74
+%%%% EXCITATION SYSTEM
+Ka=20
+Ta=0.05
+Kr=1
+Tr=0.05
+%%%%% LOCAL LOAD 
+G=0.89
+B=0.862
+
+% PSS USING PSO
+Ks=1
+T1s=0.5788
+T2s=0.1569
+
+%AVR using PSO
+Ki2=-0.2005
+
+%%% CASE-1
+K1=0.014
+K2=1.85
+K3=0.37
+K4=0.013
+K5=0.021
+K6=1.03
+
+
+
+%%%%ADRC
+b0=10
+w0=10
+wc=2
+
+
+%%%%% CASE-2
+% 
+% K1=0.36
+% K2=1.85
+% K3=0.37
+% K4=0.17
+% K5=0.068
+% K6=1.03
+
+%%%%%% order reduction
+[sizes,x0,xstored]=Combine_AVR_LFC_SINGLE_AREA([],[],[],0)
+[PS QS RS SS]=linmod('Combine_AVR_LFC_SINGLE_AREA',x0);
+[num,den] = ss2tf(PS,QS,RS,SS);
+outfun = tf(num(1,:),den(1,:))
+ eig(PS)
+% plot(eig(A),":")
+% grid on
+% hold on
+Gr = reduce(outfun,2)
+[numr,denr]=ss2tf(Gr.A,Gr.B,Gr.C,Gr.D)
+Gr=tf(numr,denr)
+
+% 
+% td1=0;
+% td2=0;
+% [denumd1, dedend1] = pade(td1, 2)
+% %[denumd2, dedend2] = pade(td2, 2)
+% d1=tf(denumd1,dedend1)
+% %d2=tf(denumd2,dedend2)
+% fullsys=G
+% Gr = reduce(fullsys,2)
+% Gr=tf(numr,denr)
+Gr1 = reduce(outfun,2)
+eig(Gr)
